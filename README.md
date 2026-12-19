@@ -10,7 +10,7 @@ Pregnancy companion web app. Vanilla JS (ES modules) + Supabase (Auth, Postgres,
     js/util.js          shared state, helpers, pregnancy calculator
     js/data.js          trimester, weekly journey, nutrition and postpartum content
     js/main.js          boot, tab navigation
-    js/views/           auth, setup, home, profile, appts, records, meds, journal, list, shared, privacy
+    js/views/           landing, auth, setup, home, profile, appts, records, meds, journal, list, shared, privacy
     schema.sql          tables, RLS, storage bucket and current fields
     migration_wellness.sql additive activity-tracking and record-category migration
     migration_partner_access.sql read-only partner sharing and RLS policies

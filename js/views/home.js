@@ -12,14 +12,19 @@ export function home() {
   }
   const displayWeek = Math.max(1, Math.min(WEEKLY_JOURNEY.length, journeyWeek));
   const week = WEEKLY_JOURNEY[displayWeek - 1];
+  const nextMilestone = PREGNANCY_MILESTONES.find(milestone => milestone.week >= p.week);
   const milestoneItems = PREGNANCY_MILESTONES.map(m => `<button type="button" class="milestone-item ${m.week < p.week ? 'past' : ''}" data-milestone="${m.week}">
     <span class="milestone-week">Week ${m.week}</span><span><strong>${m.title}</strong><small>${m.detail}</small></span></button>`).join('');
   const ticks = Array.from({ length: 40 }, (_, i) => `<i class="${i + 1 < p.week ? 'p' : i + 1 === p.week ? 'n' : ''}"></i>`).join('');
   const dueDate = new Date(prof.due_date + 'T00:00:00');
   view(`<section class="welcome">
-    <p class="eyebrow">YOUR JOURNEY, YOUR PACE</p>
-    <h1>Good to see you, ${esc(prof.name)}</h1>
-    <p class="muted">A little progress, one day at a time.</p>
+    <div><p class="eyebrow">YOUR JOURNEY, YOUR PACE</p>
+      <h1>Good to see you, ${esc(prof.name)}</h1>
+      <p class="muted">Your pregnancy, one step at a time.</p></div>
+    <button class="welcome-profile" type="button" id="edit-profile" aria-label="View or edit your profile">
+      <span class="welcome-avatar" aria-hidden="true">${esc((prof.name || 'M').trim().charAt(0).toUpperCase())}</span>
+      <span>My profile <span aria-hidden="true">→</span></span>
+    </button>
   </section>
   <section class="journey-card" aria-label="Pregnancy progress">
     <div class="journey-copy"><p class="eyebrow">YOU'RE IN WEEK</p>
@@ -31,6 +36,23 @@ export function home() {
     <div class="progress-track" role="progressbar" aria-label="Pregnancy progress" aria-valuemin="0" aria-valuemax="40" aria-valuenow="${Math.min(p.week, 40)}"><div style="width:${Math.min(p.week / 40 * 100, 100)}%"></div></div>
     <div class="progress-labels"><span>Week 1</span><span>Week 40</span></div>
     <div class="ticks" aria-hidden="true">${ticks}</div>
+  </section>
+  <section class="home-shortcuts" aria-label="Quick actions">
+    <div class="shortcuts-heading"><div><p class="eyebrow">MAKE TODAY A LITTLE EASIER</p><h2>Your shortcuts</h2></div></div>
+    <div class="shortcut-grid">
+      <button class="shortcut-card" type="button" data-home-tab="appts"><span class="shortcut-icon icon-calendar" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3.5v3M16.5 3.5v3M4 9.5h16M8 13h3M8 16.5h2"/></svg></span><span><strong>Appointments</strong><small>Plan visits and scans</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></button>
+      <button class="shortcut-card" type="button" data-home-tab="journal"><span class="shortcut-icon icon-journal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h10a2 2 0 0 1 2 2v15H8a2 2 0 0 1-2-2z"/><path d="M6 17.5H4.5a1 1 0 0 0 0 2H6M10 8h5M10 12h5M10 16h3"/></svg></span><span><strong>Daily journal</strong><small>Check in with yourself</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></button>
+      <button class="shortcut-card" type="button" data-home-tab="meds"><span class="shortcut-icon icon-medicine" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 4 12 12a4.25 4.25 0 0 1-6 6L2 10a4.25 4.25 0 0 1 6-6Z"/><path d="m6 12 6-6"/></svg></span><span><strong>Medicines</strong><small>Review today's schedule</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></button>
+      <button class="shortcut-card" type="button" data-home-tab="records"><span class="shortcut-icon icon-records" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M8 13h8M8 16.5h6"/></svg></span><span><strong>Health records</strong><small>Keep reports together</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></button>
+    </div>
+  </section>
+  <section class="next-milestone card">
+    <span class="next-milestone-icon" aria-hidden="true">✦</span>
+    <div><p class="eyebrow">${nextMilestone ? 'COMING UP IN YOUR JOURNEY' : 'A MOMENT TO CELEBRATE'}</p>
+      <h2>${nextMilestone ? esc(nextMilestone.title) : 'You’ve reached the end of the weekly guide'}</h2>
+      <p>${nextMilestone ? `Week ${nextMilestone.week} · ${esc(nextMilestone.detail)}` : 'Your due date is an estimate; your care team can guide you on next steps.'}</p>
+    </div>
+    ${nextMilestone ? `<button type="button" class="ghost small" data-milestone="${nextMilestone.week}">Explore</button>` : ''}
   </section>
   <article class="card week-card" id="weekly-content">
     <div class="week-card-heading"><div><p class="eyebrow">YOUR WEEKLY JOURNEY</p><h2>Week ${displayWeek}: ${week.title}</h2></div>
@@ -62,6 +84,20 @@ export function home() {
     state.tab = 'profile';
     state.partnerMode = false;
     state.render();
+  };
+  q('.home-shortcuts').onclick = e => {
+    const shortcut = e.target.closest('[data-home-tab]');
+    if (!shortcut) return;
+    state.tab = shortcut.dataset.homeTab;
+    state.partnerMode = false;
+    state.render();
+  };
+  q('.next-milestone').onclick = e => {
+    const milestone = e.target.closest('[data-milestone]');
+    if (!milestone) return;
+    journeyWeek = Number(milestone.dataset.milestone);
+    home();
+    q('.week-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   q('.week-card').onclick = e => {
     const step = e.target.closest('[data-week-step]');

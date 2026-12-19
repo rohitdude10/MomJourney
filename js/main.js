@@ -11,6 +11,7 @@ import { list } from './views/list.js';
 import { privacy } from './views/privacy.js';
 import { sharedHome } from './views/shared.js';
 import { profile } from './views/profile.js';
+import { landingView } from './views/landing.js';
 
 const TABS = { home: ['Home', home], appts: ['Visits', appts], records: ['Records', records], meds: ['Medicines', meds], journal: ['Journal', journal], list: ['Delivery', list], shared: ['Shared with me', sharedHome], profile: ['Profile', profile], privacy: ['Privacy', privacy] };
 const $topbar = document.getElementById('topbar');
@@ -60,7 +61,7 @@ function shell() {
     state.partnerShare = null;
     state.partnerShares = [];
     $topbar.hidden = true;
-    authView();
+    landingView();
   };
   TABS[state.tab][1]();
 }
@@ -71,7 +72,7 @@ async function boot() {
   const sessionResult = await db.auth.getSession();
   if (sessionResult.error) return bootError('Could not load your account', sessionResult.error.message);
   state.user = sessionResult.data.session?.user || null;
-  if (!state.user) return authView();
+  if (!state.user) return landingView();
   const res = await db.from('profiles').select('*').eq('user_id', state.user.id).maybeSingle();
   if (res.error) return bootError('Could not load your profile', res.error.message);
   state.profile = res.data;
