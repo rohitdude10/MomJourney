@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6f2">
+<meta name="description" content="A gentle, organized companion for your pregnancy journey.">
+<title>MomJourney — your pregnancy companion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar" class="topbar" hidden>
+  <a class="brand" href="#" aria-label="MomJourney home">
+    <span class="brand-mark" aria-hidden="true">m</span>
+    <span>MomJourney<small>your pregnancy companion</small></span>
+  </a>
+  <span id="session-message" class="status" role="status" aria-live="polite"></span>
+  <button id="out" class="ghost small signout" type="button">Log out</button>
+</header>
+<main id="app"></main>
+<nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
