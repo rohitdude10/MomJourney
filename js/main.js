@@ -12,8 +12,12 @@ import { privacy } from './views/privacy.js';
 import { sharedHome } from './views/shared.js';
 import { profile } from './views/profile.js';
 import { landingView } from './views/landing.js';
+import { health } from './views/health.js';
+import { nutrition } from './views/nutrition.js';
+import { timeline } from './views/timeline.js';
+import { baby } from './views/baby.js';
 
-const TABS = { home: ['Home', home], appts: ['Visits', appts], records: ['Records', records], meds: ['Medicines', meds], journal: ['Journal', journal], list: ['Delivery', list], shared: ['Shared with me', sharedHome], profile: ['Profile', profile], privacy: ['Privacy', privacy] };
+const TABS = { home: ['Home', home], appts: ['Visits', appts], records: ['Records', records], meds: ['Medicines', meds], health: ['Health', health], journal: ['Journal', journal], nutrition: ['Nutrition', nutrition], timeline: ['Timeline', timeline], list: ['Delivery', list], baby: ['Baby', baby], shared: ['Shared with me', sharedHome], profile: ['Profile', profile], privacy: ['Privacy', privacy] };
 const $topbar = document.getElementById('topbar');
 
 function shell() {

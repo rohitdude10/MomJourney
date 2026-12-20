@@ -40,7 +40,7 @@ export async function privacy() {
     </section>
     <section class="card privacy-card">
       <h2>Export or back up your data</h2>
-      <p>The JSON backup includes your profile, visits, report details, medicines, medicine logs, journal entries, delivery checklist, and partner-access settings.</p>
+      <p>The JSON backup includes your profile, visits, reports metadata, medicines, medicine logs, journal, delivery checklist, health logs, meal logs, pregnancy events, baby logs, birth preferences, hospital bag and preparation tasks, and partner-access settings.</p>
       <p class="mute">Uploaded report files are not included in this JSON file. You can open and download them individually from Reports. Store your backup somewhere private.</p>
       <p class="status" id="export-msg" role="status" aria-live="polite"></p>
       <button id="export-data" type="button">Download data backup</button>
@@ -118,7 +118,17 @@ export async function privacy() {
       db.from('medicine_logs').select('*').order('taken_on'),
       db.from('journal').select('*').order('day'),
       db.from('checklist_items').select('*').order('label'),
-      db.from('partner_access').select('*').eq('owner_user_id', state.user.id)
+      db.from('partner_access').select('*').eq('owner_user_id', state.user.id),
+      db.from('symptom_logs').select('*').order('logged_on'),
+      db.from('health_metrics').select('*').order('measured_on'),
+      db.from('consultation_questions').select('*').order('created_at'),
+      db.from('meal_logs').select('*').order('eaten_on'),
+      db.from('pregnancy_events').select('*').order('event_date'),
+      db.from('baby_profiles').select('*'),
+      db.from('baby_logs').select('*').order('logged_at'),
+      db.from('birth_preferences').select('*'),
+      db.from('hospital_bag_items').select('*'),
+      db.from('partner_tasks').select('*')
     ]);
     const failed = results.find(result => result.error);
     if (failed) {
@@ -128,7 +138,7 @@ export async function privacy() {
       return;
     }
 
-    const [profile, appointments, records, medicines, medicineLogs, journal, checklist, partnerAccess] = results;
+    const [profile, appointments, records, medicines, medicineLogs, journal, checklist, partnerAccess, symptoms, metrics, questions, meals, events, babyProfile, babyLogs, birthPreferences, hospitalBag, partnerTasks] = results;
     const backup = {
       app: 'MomJourney',
       format_version: 1,
@@ -140,7 +150,17 @@ export async function privacy() {
       medicine_logs: medicineLogs.data || [],
       journal: journal.data || [],
       checklist_items: checklist.data || [],
-      partner_access: partnerAccess.data || []
+      partner_access: partnerAccess.data || [],
+      symptom_logs: symptoms.data || [],
+      health_metrics: metrics.data || [],
+      consultation_questions: questions.data || [],
+      meal_logs: meals.data || [],
+      pregnancy_events: events.data || [],
+      baby_profiles: babyProfile.data || [],
+      baby_logs: babyLogs.data || [],
+      birth_preferences: birthPreferences.data || [],
+      hospital_bag_items: hospitalBag.data || [],
+      partner_tasks: partnerTasks.data || []
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

@@ -1,37 +1,57 @@
 # MomJourney
 
-Pregnancy companion web app. Vanilla JS (ES modules) + Supabase (Auth, Postgres, Storage). It supports mothers; it does not diagnose or replace doctors.
+Pregnancy and early motherhood companion built with lightweight HTML, CSS, Vanilla JavaScript ES modules, and Supabase (Auth, Postgres, Storage). It supports organization and education; it does not diagnose, interpret clinical measurements, or replace a doctor or pediatrician.
 
-## Structure
-    index.html          page shell, loads Supabase + js/main.js
-    css/style.css       styles (light and dark)
-    js/config.js        Supabase URL + anon key (edit this)
-    js/db.js            Supabase client
-    js/util.js          shared state, helpers, pregnancy calculator
-    js/data.js          trimester, weekly journey, nutrition and postpartum content
-    js/main.js          boot, tab navigation
-    js/views/           landing, auth, setup, home, profile, appts, records, meds, journal, list, shared, privacy
-    schema.sql          tables, RLS, storage bucket and current fields
-    migration_wellness.sql additive activity-tracking and record-category migration
-    migration_partner_access.sql read-only partner sharing and RLS policies
+## Technology
+- HTML5 + CSS3
+- Vanilla JavaScript (ES modules)
+- Supabase Auth, PostgreSQL, Row Level Security and private Storage
+- No build step or frontend framework required
+
+## Project structure
+- `index.html` – application shell
+- `css/style.css` – responsive styles
+- `js/config.js` – Supabase project URL and publishable/anon key
+- `js/db.js` – Supabase client
+- `js/util.js` – shared state and date helpers
+- `js/data.js` – educational pregnancy content
+- `js/main.js` – app boot and navigation
+- `js/views/` – authentication, pregnancy dashboard, appointments, records, medicines, wellness, health journal, nutrition, timeline, delivery and newborn modules
+- `migration_advanced_features.sql` – additive tables, indexes and owner-only RLS policies for new modules
 
 ## Run locally
-ES modules need a server, not file://:
+ES modules need an HTTP server; do not open the page using `file://`.
 
-    python3 -m http.server 8000     # then open http://localhost:8000
+```bash
+python3 -m http.server 8000
+```
 
-## Deploy to GitHub Pages
-1. Put your Supabase URL and anon key in js/config.js.
-2. Supabase > Authentication > URL Configuration: add http://localhost:8000 and your Pages URL.
-3. Push to GitHub, then Settings > Pages > deploy from main branch (root).
+Then open `http://localhost:8000`.
 
-For an existing database, run `migration_wellness.sql` and
-`migration_partner_access.sql` in the Supabase SQL Editor before using the latest
-app. New databases can use the updated `schema.sql`. Educational pregnancy,
-nutrition, and postpartum content is general information and should be reviewed
-by a clinician before publication.
+## Supabase setup
+1. Configure the project URL and publishable/anon key in `js/config.js`.
+2. Configure allowed redirect URLs in Supabase Authentication settings.
+3. Apply the original `schema.sql` and existing migrations from your database setup, if not already applied.
+4. Run `migration_advanced_features.sql` in the Supabase SQL Editor to enable Health Journal, Nutrition, Timeline, Hospital Bag, Birth Preferences, Family Tasks and Baby Journey.
+5. Confirm RLS and private Storage policies for every existing table and bucket. New tables in the advanced migration have owner-only CRUD policies.
 
-Partner access is read-only and granted by the account owner using the partner's
-MomJourney account ID. Partners can receive browser medicine reminders only while
-the app is open. JSON backups include database records and sharing settings, but
-not uploaded report files; download those separately from Reports.
+**Important:** The uploaded source bundle did not contain the original `schema.sql`, `migration_wellness.sql` or `migration_partner_access.sql` files referenced by the earlier README. The new migration is additive and assumes the original tables already exist. Keep those original database scripts with your project and apply them before this migration on a fresh Supabase project.
+
+## Feature modules
+- Pregnancy profile, due-date calculator, weekly journey and milestones
+- Appointments, medical records and doctor-prescribed medicine schedule
+- Daily mood, sleep, hydration and activity journal
+- Symptom and health-measurement logs, consultation questions
+- Meal diary and nutrition education
+- Unified timeline of visits, records, journal entries and personal milestones
+- Delivery checklist, hospital bag, birth discussion notes and family task list
+- Postpartum resources and newborn profile/routine logs
+- Partner read-only access (existing sharing scopes), privacy controls and expanded JSON backup
+
+## Safety and privacy
+- Medical and newborn information is sensitive. Test RLS using separate user accounts before real use.
+- Never put a Supabase service-role key in browser code. The browser should use only the publishable/anon key with RLS.
+- Keep medical documents in a private Storage bucket with object-level policies.
+- Health metrics and symptoms are records only; the application does not evaluate results or recommend treatment.
+- Educational pregnancy and nutrition content should be reviewed by qualified clinicians before publication.
+- The JSON backup includes database data, not uploaded report file contents.

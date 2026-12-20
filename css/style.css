@@ -591,3 +591,20 @@ main > form.card + .card, main > .card + .card { margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Advanced MomJourney modules */
+.page-heading { margin-bottom: 22px; }
+.page-heading .muted { max-width: 680px; }
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.section-gap { margin-top: 20px; }
+.feature-grid h2, .card h2 { margin-bottom: 10px; }
+.check-row { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 400; }
+.check-row input { width: 19px; min-height: 19px; margin: 0; accent-color: var(--accent); }
+.inline-form { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.timeline-list { margin-top: 18px; }
+.timeline-entry { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 14px; padding: 0 0 24px; }
+.timeline-entry:not(:last-child)::before { position: absolute; top: 14px; bottom: 0; left: 6px; width: 2px; background: var(--line); content: ''; }
+.timeline-dot { z-index: 1; width: 14px; height: 14px; margin-top: 4px; border: 3px solid var(--accent); border-radius: 50%; background: var(--surface); }
+.timeline-entry h3 { margin: 4px 0; }
+.timeline-entry p { margin-bottom: 4px; color: var(--muted); }
+@media (max-width: 680px) { .feature-grid { grid-template-columns: 1fr; } }
