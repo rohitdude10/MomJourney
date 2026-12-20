@@ -1,10 +1,20 @@
 import { PREGNANCY_MILESTONES, TRIMESTERS, WEEKLY_JOURNEY } from '../data.js';
+import { db } from '../db.js';
 import { q, esc, pregnancy, state, view } from '../util.js';
 
 let journeyWeek = null;
 let journeyUserId = null;
 
-export function home() {
+export async function home() {
+  const today = new Date().toISOString().slice(0,10);
+  const [appointmentResult, medicineResult, recordResult] = await Promise.all([
+    db.from('appointments').select('id,title,kind,at,status').gte('at', new Date().toISOString()).order('at').limit(3),
+    db.from('medicines').select('id,name,status,times').eq('status','active'),
+    db.from('records').select('id,title,category,created_at').order('created_at',{ascending:false}).limit(3)
+  ]);
+  const dashboardAppointments = (appointmentResult.data || []).filter(a => (a.status || 'Upcoming') === 'Upcoming');
+  const dashboardMedicines = medicineResult.data || [];
+  const dashboardRecords = recordResult.data || [];
   const p = pregnancy(), prof = state.profile, [title, text] = TRIMESTERS[p.tri];
   if (journeyUserId !== state.user.id) {
     journeyUserId = state.user.id;
@@ -36,6 +46,11 @@ export function home() {
     <div class="progress-track" role="progressbar" aria-label="Pregnancy progress" aria-valuemin="0" aria-valuemax="40" aria-valuenow="${Math.min(p.week, 40)}"><div style="width:${Math.min(p.week / 40 * 100, 100)}%"></div></div>
     <div class="progress-labels"><span>Week 1</span><span>Week 40</span></div>
     <div class="ticks" aria-hidden="true">${ticks}</div>
+  </section>
+  <section class="dashboard-grid operational-dashboard" aria-label="Health management overview">
+    <article class="card"><p class="eyebrow">COMING UP</p><h2>Appointments</h2>${dashboardAppointments.length ? dashboardAppointments.map(a=>`<div class="dashboard-mini-row"><strong>${esc(a.title)}</strong><span>${new Date(a.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>`).join('') : '<p class="mute">No upcoming appointments.</p>'}<button type="button" class="small ghost" data-home-tab="appts">Manage appointments</button></article>
+    <article class="card"><p class="eyebrow">YOUR ROUTINE</p><h2>Medicine schedules</h2><p class="dashboard-number">${dashboardMedicines.length}</p><p class="mute">Active prescribed schedules</p><button type="button" class="small ghost" data-home-tab="meds">Review medicines</button></article>
+    <article class="card"><p class="eyebrow">RECENTLY SAVED</p><h2>Medical records</h2>${dashboardRecords.length ? dashboardRecords.map(r=>`<div class="dashboard-mini-row"><strong>${esc(r.title)}</strong><span>${new Date(r.created_at).toLocaleDateString()}</span></div>`).join('') : '<p class="mute">No reports uploaded yet.</p>'}<button type="button" class="small ghost" data-home-tab="records">View records</button></article>
   </section>
   <section class="home-shortcuts" aria-label="Quick actions">
     <div class="shortcuts-heading"><div><p class="eyebrow">MAKE TODAY A LITTLE EASIER</p><h2>Your shortcuts</h2></div></div>
@@ -88,13 +103,15 @@ export function home() {
     state.partnerMode = false;
     state.render();
   };
-  q('.home-shortcuts').onclick = e => {
+  const navigateHome = e => {
     const shortcut = e.target.closest('[data-home-tab]');
     if (!shortcut) return;
     state.tab = shortcut.dataset.homeTab;
     state.partnerMode = false;
     state.render();
   };
+  q('.home-shortcuts').onclick = navigateHome;
+  q('.operational-dashboard').onclick = navigateHome;
   q('.next-milestone').onclick = e => {
     const milestone = e.target.closest('[data-milestone]');
     if (!milestone) return;

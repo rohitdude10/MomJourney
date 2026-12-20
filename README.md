@@ -55,3 +55,14 @@ Then open `http://localhost:8000`.
 - Health metrics and symptoms are records only; the application does not evaluate results or recommend treatment.
 - Educational pregnancy and nutrition content should be reviewed by qualified clinicians before publication.
 - The JSON backup includes database data, not uploaded report file contents.
+
+## Phase 2 – Advanced health management
+Apply `migration_phase2_management.sql` in Supabase SQL Editor after the original schema/migrations and `migration_advanced_features.sql`.
+
+This migration adds appointment status and clinician/contact metadata; medical-record date and description metadata; medicine start/end dates, status, prescriber and notes; and taken/skipped/missed dose outcomes. It also deduplicates legacy medicine log schedule keys before adding a unique index so the application can safely upsert one outcome per medicine/date/time.
+
+The UI adds appointment editing/status changes and a monthly calendar, searchable/filterable medical records, medicine schedule editing/pause/resume/discontinue, taken/skipped/missed dose outcome logging and a 30-day adherence history. Browser appointment reminders can notify up to one hour before a visit; medicine reminders use the scheduled time. The home dashboard now shows upcoming visits, active medicine schedules and recently uploaded records.
+
+**Reminder limitation:** browser notifications are foreground reminders only. They require MomJourney to remain open in a browser and notification permission to be granted. They are not guaranteed when the browser/device is closed. Reliable background push requires a push service and server-side scheduling, which are intentionally not added to this lightweight phase.
+
+**Storage and RLS:** this phase continues using the existing `records` private Storage bucket. Confirm its object policies restrict access to the signed-in owner. The SQL migration adds owner-scoped policies but PostgreSQL permissive policies combine with OR; review any pre-existing broad policies and retain only the explicit partner-sharing rules your product requires. Test with two separate accounts before storing real health data.
